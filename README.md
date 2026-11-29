@@ -18,12 +18,15 @@ Nada sale de tu ordenador: no hay cuentas, ni nube, ni conexión con el banco. L
 Hay dos cosas **opcionales y apagadas de serie** que sí se conectan a internet si tú las activas, cada una con su explicación de
 qué sale: los **precios por internet** y el **aviso de versión nueva** (*Ajustes*). Sin ellas, la app no sale a la red.
 
-Solo para **Windows**. Todo en español y en euros.
+Para **Windows** y **Mac**. Todo en español y en euros.
 
 ## Empezar
 
 1. Descomprime la carpeta `FinanceBuddy` y abre `FinanceBuddy.exe` (doble clic). No hace falta instalar nada. Verás su icono en la bandeja de Windows mientras esté en marcha (clic derecho → Cerrar).
    - Windows puede avisar de que es una aplicación desconocida: pulsa «Más información» → «Ejecutar de todas formas».
+   - **En Mac**: descomprime `FinanceBuddy-mac.zip` y arrastra `FinanceBuddy.app` a *Aplicaciones*. La primera vez, como la app no
+     está firmada por Apple, ábrela con **clic derecho → Abrir → Abrir** (si aun así no te deja: *Ajustes del Sistema → Privacidad y
+     seguridad → Abrir igualmente*). Su icono sale en la **barra de menús**, arriba a la derecha. Tus datos van a `Documentos/FinanceBuddy`.
 2. Se abre en tu navegador. La primera vez te pide:
    - tus cuentas y cuánto tienes hoy en cada una;
    - tu límite de gasto variable al mes;
@@ -230,12 +233,12 @@ mes) y con «Hecho» pasan solos a su siguiente fecha. En *Fijos* ves lo que sum
 (mismo comercio e importe en dos días), si una **aportación fija no ha llegado** a tu bróker (la orden se paró o falló el cargo), si el **día de un fijo no casa con cuándo se paga** de verdad (el alquiler que
 tienes en el 20 y se cobra el 3) y si tus **copias de seguridad están solo en el mismo disco** que tus datos. Cada uno se quita con su × y no vuelve.
 
-**Avisos de Windows** (*Ajustes*, apagados de serie y sin internet): con la app en marcha, Windows te avisa de los recordatorios
+**Avisos de Windows / del Mac** (*Ajustes*, apagados de serie y sin internet): con la app en marcha, el sistema te avisa de los recordatorios
 (una vez al día) y de cuándo toca importar (una vez a la semana). Para que lleguen sin tener que abrirla, activa también *Abrir
-FinanceBuddy al iniciar Windows*: arranca en la bandeja, sin abrir el navegador. Se quita ahí mismo o en el Administrador de
-tareas de Windows (*Aplicaciones de inicio*).
+FinanceBuddy al iniciar Windows* (o *el Mac*): arranca en la bandeja (en Mac, la barra de menús), sin abrir el navegador. Se quita ahí mismo o en el Administrador de
+tareas de Windows (*Aplicaciones de inicio*); en Mac, en *Ajustes del Sistema → General → Ítems de inicio*.
 
-Cerrar la pestaña del navegador no cierra la app: para cerrarla, clic derecho en su icono de la bandeja → *Cerrar FinanceBuddy* (o *Ajustes → General → Cerrar FinanceBuddy*). Si la vuelves a abrir, se reutiliza la que ya estaba en marcha.
+Cerrar la pestaña del navegador no cierra la app: para cerrarla, clic derecho en su icono de la bandeja (en Mac, clic en su icono de la barra de menús) → *Cerrar FinanceBuddy* (o *Ajustes → General → Cerrar FinanceBuddy*). Si la vuelves a abrir, se reutiliza la que ya estaba en marcha.
 
 ## Uso semanal
 
@@ -317,7 +320,7 @@ con ellos. Para juntar dos categorías sin perder nada, mejor *Ajustes → Categ
 
 ## Para desarrolladores
 
-Requisitos: Python 3.10+ en Windows.
+Requisitos: Python 3.10+ en Windows o Mac.
 
 ```bat
 pip install -r requirements.txt -r requirements-dev.txt
@@ -329,6 +332,13 @@ python pruebas\run.py --flujos         :: flujos con clics (apuntar, resolver du
                                        :: (otro navegador: variable FB_NAVEGADOR con la ruta de chrome)
 build.bat                              :: pasa todo lo anterior y genera dist\FinanceBuddy.exe
 ```
+
+En **Mac** (o Linux, sin generar la app), lo mismo con `/` y `python3`. `./build_mac.sh` pasa las pruebas y genera
+`dist/FinanceBuddy.app` y `dist/FinanceBuddy-mac.zip`; hay que ejecutarlo en un Mac, y la app sale para el tipo de Mac en que se
+genera (Apple Silicon o Intel). Las pruebas del navegador buscan Chrome, Edge o Chromium en `/Applications`; en Linux, indica la
+ruta con `FB_NAVEGADOR`. Diferencias en Mac: los ajustes van a `~/Library/Application Support/FinanceBuddy`, el arranque al
+iniciar sesión es un LaunchAgent (`~/Library/LaunchAgents/com.financebuddy.app.plist`) y la clave opcional de CoinGecko se
+guarda sin cifrar en tu base de datos (la protección de datos de Windows no existe en Mac).
 
 Estructura:
 

@@ -455,7 +455,7 @@ class TestRutasDeArchivos(unittest.TestCase):
 
     def test_motivo_en_cristiano(self):
         self.assertEqual(rutas.motivo(FileNotFoundError(2, "No such file")), "esa ruta no existe")
-        self.assertEqual(rutas.motivo(PermissionError(13, "Denegado")), "Windows no te deja escribir ahí")
+        self.assertEqual(rutas.motivo(PermissionError(13, "Denegado")), f"{rutas.EL_SISTEMA} no te deja escribir ahí")
         self.assertTrue(rutas.motivo(ValueError("vaya")))
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
 #            --shot captura después la pantalla indicada. Para mirar cómo queda algo sin tocar pruebas_flujos.js
 #   --puerto=N: otro puerto (8799 si no se dice) y su propia carpeta de datos y capturas (%TEMP%\fb-pruebas\N), para pasar varias a la vez
 #   --datos: usa esa carpeta de datos en lugar de crear una de ejemplo (p. ej. para ver tus datos reales); sin --tests
-#   FB_NAVEGADOR: ruta de otro Chrome/Chromium (p. ej. fuera de Windows)
+#   FB_NAVEGADOR: ruta de otro Chrome/Chromium (en Mac se busca solo en /Applications; en Linux hay que decirla)
 # Códigos de salida: 0 bien · 1 algo falla · 3 no hay navegador con el que probar (build.bat lo avisa y sigue).
 import html, os, re, subprocess, sys, tempfile, time, urllib.request
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -17,7 +17,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(tempfile.gettempdir(), "fb-pruebas")
 # Navegadores con modo sin ventana (el primero que exista)
 EDGES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
+         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+         "/Applications/Chromium.app/Contents/MacOS/Chromium"]
 PANTALLAS = "inicio,movimientos,inversion,importar,revisar,apuntar,cerrar,valores,ajustes,fijos,gestionar/movimiento,gestionar/cuenta,editar/movimiento/nuevo,editar/recurrente/nuevo,renta,anual,independencia,bienvenida,gestionar/categoria,editar/regla/nuevo,ajustes/datos,cuentas,repaso,repaso/saldos"
 HOY = "2026-09-30"
 

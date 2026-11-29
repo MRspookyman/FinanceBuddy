@@ -136,13 +136,14 @@ function vistaAjustes() {
       ayuda: "Cuántas filas se ven de una vez en Movimientos, en las listas de Ajustes, en Para la renta y en las operaciones de cada activo (de 10 a 200). Las tarjetas de «Por revisar» van aparte.",
       attr: { type: "number", min: "10", max: "200", step: "5" } }); iP.value = porPagina();
     alCambiar(iP, "pagina", () => ({ por_pagina: iP.value || 40 }));
-    const pW = panel(col, "Avisos de Windows", null, "Con la app en marcha (su icono en la bandeja), Windows te avisa de los recordatorios (una vez al día) y de cuándo toca importar (una vez a la semana). No sale nada a internet.");
+    const AR = (DB.info || {}).arranque || {};
+    const enMac = AR.sistema === "Mac", elSO = enMac ? "el Mac" : "Windows";  // «el Mac», pero «Windows» sin artículo
+    const pW = panel(col, enMac ? "Avisos del Mac" : "Avisos de Windows", null, `Con la app en marcha (su icono en ${enMac ? "la barra de menús" : "la bandeja"}), ${elSO} te avisa de los recordatorios (una vez al día) y de cuándo toca importar (una vez a la semana). No sale nada a internet.`);
     const cW = casillaAjuste(pW, "Avisarme de los recordatorios y de cuándo toca importar", cfg.avisos_windows === true);
     cW.onchange = () => guardarAjuste("/api/config", { avisos_windows: cW.checked });
-    // Para que lleguen sin tener que abrirla: que la abra Windows al iniciar sesión, en la bandeja y sin navegador (autoarranque.py)
-    const AR = (DB.info || {}).arranque || {};
-    const cA = casillaAjuste(pW, "Abrir FinanceBuddy al iniciar Windows (en la bandeja, sin abrir el navegador)", !!AR.activo,
-      AR.disponible ? "Así los avisos llegan aunque no hayas abierto la app. Se quita aquí o en el Administrador de tareas de Windows." : AR.motivo || "");
+    // Para que lleguen sin tener que abrirla: que la abra el sistema al iniciar sesión, en la bandeja y sin navegador (autoarranque.py)
+    const cA = casillaAjuste(pW, `Abrir FinanceBuddy al iniciar ${elSO} (en ${enMac ? "la barra de menús" : "la bandeja"}, sin abrir el navegador)`, !!AR.activo,
+      AR.disponible ? `Así los avisos llegan aunque no hayas abierto la app. Se quita aquí o en ${enMac ? "Ajustes del Sistema → General → Ítems de inicio" : "el Administrador de tareas de Windows"}.` : AR.motivo || "");
     cA.disabled = !AR.disponible;
     cA.onchange = async () => {
       const r = await FB.api("/api/arranque", { activar: cA.checked });
