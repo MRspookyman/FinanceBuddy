@@ -643,8 +643,9 @@ class App:
             return {"ok": True, "mensaje": f"Hecho: cada copia se guardará también en {carpeta}"}
         if ruta == "/api/arranque":  # que el sistema abra la app (en la bandeja o la barra de menús) al iniciar sesión; no toca tus datos
             e = autoarranque.poner(bool(d.get("activar")), self.fija)
-            so, donde = ("el Mac", "en la barra de menús") if rutas.MAC else ("Windows", "en la bandeja")
-            return {"ok": True, "arranque": e, "mensaje": f"FinanceBuddy se abrirá al iniciar {so}, {donde}" if e["activo"] else f"FinanceBuddy ya no se abre al iniciar {so}"}
+            if rutas.MAC: mensaje = "FinanceBuddy se abrirá al iniciar el Mac, en la barra de menús" if e["activo"] else "FinanceBuddy ya no se abre al iniciar el Mac"
+            else: mensaje = "FinanceBuddy se abrirá con Windows, en la bandeja" if e["activo"] else "FinanceBuddy ya no se abre con Windows"
+            return {"ok": True, "arranque": e, "mensaje": mensaje}
         if ruta == "/api/ejemplo": return self.modo_ejemplo(bool(d.get("activar")))
         if ruta == "/api/abrir_carpeta":
             abrir_carpeta(self.carpeta.importar if d.get("que") != "datos" else self.carpeta.raiz); return {"ok": True}

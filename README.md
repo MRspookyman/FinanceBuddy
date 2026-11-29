@@ -239,6 +239,7 @@ FinanceBuddy al iniciar Windows* (o *el Mac*): arranca en la bandeja (en Mac, la
 tareas de Windows (*Aplicaciones de inicio*); en Mac, en *Ajustes del Sistema → General → Ítems de inicio*.
 
 Cerrar la pestaña del navegador no cierra la app: para cerrarla, clic derecho en su icono de la bandeja (en Mac, clic en su icono de la barra de menús) → *Cerrar FinanceBuddy* (o *Ajustes → General → Cerrar FinanceBuddy*). Si la vuelves a abrir, se reutiliza la que ya estaba en marcha.
+En Mac, abrir la app cuando ya está en marcha no abre el navegador: usa su icono de la barra de menús → *Abrir FinanceBuddy*.
 
 ## Uso semanal
 

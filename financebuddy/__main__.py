@@ -151,10 +151,13 @@ def main(argv=None):
         # Si la has abierto tú, lo que toca ya lo ves en el Inicio: el primer aviso, a las horas. Si la ha abierto Windows, enseguida.
         ic = _bandeja(url, srv, None if a.ejemplo else app, espera=20 if a.bandeja else recordar.CADA)
         if ic is not None:  # Mac: el servidor en otro hilo y el icono en este; «Cerrar FinanceBuddy» lo para todo
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            def servir():
+                srv.serve_forever()
+                ic.stop()  # cerrada desde Ajustes (/api/salir): que se quite también el icono y acabe el proceso
+            threading.Thread(target=servir, daemon=True).start()
             try: ic.run()
             except KeyboardInterrupt: pass
-            srv.shutdown()
+            srv.shutdown(); srv.server_close()
             return 0
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
