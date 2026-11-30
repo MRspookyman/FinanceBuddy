@@ -23,7 +23,6 @@ Con `python .claude\herramientas\backlog.py` (sin gastar tokens): `resumen` (lo 
 
 | Id | Qué | Tipo | Riesgo | Esfuerzo | Origen · nota |
 |---|---|---|---|---|---|
-| B-106 | Una aportación fija que llega unos días antes de su fecha (29/08 para el 05/09) se cuenta como del mes anterior y deja la automática de septiembre: avisa «no ha llegado» aunque llegó; enlazar `aportaciones()`/`vinculadas` (`datos.js:322`) por cercanía con margen de 7 días, quitando también la automática | cifra | con permiso | medio | revisor B-099 14/10 · cambia lo invertido y la previsión de ese mes · aviso y enlace tienen que cambiar a la vez |
 | B-020 | Rendimiento de `App.datos()` con mucho historial | mejorar | directa | alto | código 09/10 · hay que medirlo con datos reales |
 | B-017 | Importar Norma 43 / OFX / QIF | añadir | directa | alto | código 09/10 |
 | B-018 | Gastos en otra divisa | añadir | con permiso | alto | código 09/10 · campo nuevo |

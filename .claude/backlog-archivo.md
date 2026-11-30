@@ -7,6 +7,7 @@ Lo cerrado: lo hecho y lo descartado. **No se lee entero**: se busca con
 
 | Id | Qué | Cuándo |
 |---|---|---|
+| B-106 | Una aportación fija que llega unos días antes de su fecha (29/08 para el 05/09) se cuenta como del mes anterior y deja la automática de septiembre: avisa «no ha llegado» aunque llegó; enlazar `aportaciones()`/`vinculadas` (`datos.js:322`) por cercanía con margen de 7 días, quitando también la automática | 30/11/2026 · ya en el código desde 8ed83f1 (21/10): enlazarFijas con 7 días y cargoDe en aviso y reparto · pruebas en pruebas_calculos.js (B-106) en verde |
 | B-122 | Ayuda de «Registros por página» sin nombres internos («Gestionar» → «las listas de Ajustes»; «Renta» → «Para la renta») | 29/11/2026 · ya en el código · pruebas_flujos.js (accesibilidad B-115..B-122) pasa |
 | B-116 | Menú con `aria-current="page"` en la página activa y un `h1` con el título de cada pantalla (ninguna lo tiene) | 29/11/2026 · ya en el código · pruebas_flujos.js (accesibilidad B-115..B-122) pasa |
 | B-113 | Hero del gasto: una sola cifra del límite (no «72 € de más» y «112 %» a la vez) y «tu media» como único nombre de la media (hoy «lo normal» en el hero y «tu media» en el resto) | 29/11/2026 · ya en el código · pruebas_flujos.js caso 38 pasa |
