@@ -79,6 +79,10 @@ def main():
         elif p.returncode != 0: rc_total = 1
         print(txt)
         for m in malos: print(m)
+    if not os.path.exists(CLAUDE):  # CLAUDE.md es local (no está en git): sin él no hay recuentos con los que comparar
+        print("Sin CLAUDE.md: no se comparan los recuentos.")
+        print("RESULTADO:", "FALLA" if rc_total else ("en verde, sin navegador" if sin_nav else "todo en verde"))
+        return rc_total or (3 if sin_nav else 0)
     t, cpy, cpa, cfl = recuentos_claude()
     distintos = []
     if res.get("py") is not None and "py" in res and res["py"] != cpy: distintos.append(f"python {cpy} → {res['py']}")
