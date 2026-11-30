@@ -1,6 +1,6 @@
 # Clasificación automática de los movimientos del banco: reglas (patrón → categoría), traspasos entre las cuentas
 # del usuario, Bizums, devoluciones y enlace con los recurrentes. Lo que no se sabe clasificar lleva `duda`.
-import datetime, difflib, re
+import datetime, difflib, functools, re
 from collections import Counter
 from .lectura import norm
 
@@ -88,6 +88,7 @@ def cat_por_palabras(s):
 
 # ───────────── lo aprendido de tu historial ─────────────
 # El historial solo propone categorías en Por revisar: nunca clasifica una importación.
+@functools.lru_cache(maxsize=50_000)  # solo depende del texto; Por revisar la pide para todo el historial por cada duda (B-020)
 def clave(texto):
     return patron_sugerido(texto or "")
 

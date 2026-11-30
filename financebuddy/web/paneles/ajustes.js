@@ -136,13 +136,14 @@ function vistaAjustes() {
       ayuda: "Cuántas filas se ven de una vez en Movimientos, en las listas de Ajustes, en Para la renta y en las operaciones de cada activo (de 10 a 200). Las tarjetas de «Por revisar» van aparte.",
       attr: { type: "number", min: "10", max: "200", step: "5" } }); iP.value = porPagina();
     alCambiar(iP, "pagina", () => ({ por_pagina: iP.value || 40 }));
-    const pW = panel(col, "Avisos de Windows", null, "Con la app en marcha (su icono en la bandeja), Windows te avisa de los recordatorios (una vez al día) y de cuándo toca importar (una vez a la semana). No sale nada a internet.");
+    const AR = (DB.info || {}).arranque || {};
+    const enMac = AR.sistema === "Mac", elSO = enMac ? "el Mac" : "Windows";  // «el Mac», pero «Windows» sin artículo
+    const pW = panel(col, enMac ? "Avisos del Mac" : "Avisos de Windows", null, `Con la app en marcha (su icono en ${enMac ? "la barra de menús" : "la bandeja"}), ${elSO} te avisa de los recordatorios (una vez al día) y de cuándo toca importar (una vez a la semana). No sale nada a internet.`);
     const cW = casillaAjuste(pW, "Avisarme de los recordatorios y de cuándo toca importar", cfg.avisos_windows === true);
     cW.onchange = () => guardarAjuste("/api/config", { avisos_windows: cW.checked });
-    // Para que lleguen sin tener que abrirla: que la abra Windows al iniciar sesión, en la bandeja y sin navegador (autoarranque.py)
-    const AR = (DB.info || {}).arranque || {};
-    const cA = casillaAjuste(pW, "Abrir FinanceBuddy al iniciar Windows (en la bandeja, sin abrir el navegador)", !!AR.activo,
-      AR.disponible ? "Así los avisos llegan aunque no hayas abierto la app. Se quita aquí o en el Administrador de tareas de Windows." : AR.motivo || "");
+    // Para que lleguen sin tener que abrirla: que la abra el sistema al iniciar sesión, en la bandeja y sin navegador (autoarranque.py)
+    const cA = casillaAjuste(pW, `Abrir FinanceBuddy al iniciar ${elSO} (en ${enMac ? "la barra de menús" : "la bandeja"}, sin abrir el navegador)`, !!AR.activo,
+      AR.disponible ? `Así los avisos llegan aunque no hayas abierto la app. Se quita aquí o en ${enMac ? "Ajustes del Sistema → General → Ítems de inicio" : "el Administrador de tareas de Windows"}.` : AR.motivo || "");
     cA.disabled = !AR.disponible;
     cA.onchange = async () => {
       const r = await FB.api("/api/arranque", { activar: cA.checked });
@@ -181,7 +182,8 @@ function vistaAjustes() {
     const detX = pC.createEl("details"); detX.createEl("summary", { text: "Guardar también las copias en otro sitio" });
     detX.createDiv({ cls: "fin-note", text: "Si pones aquí una carpeta de un USB, de otro disco o de una carpeta sincronizada, cada copia se guarda también ahí. Si ese sitio no está disponible (el USB sin poner), la app sigue como si nada y te lo dice aquí." });
     const frX = detX.createDiv({ cls: "fb-fila" });
-    const iX = frX.createEl("input", { attr: { type: "text", placeholder: "E:\\Copias de FinanceBuddy", "aria-label": "Carpeta para la segunda copia" } });
+    const enMac = ((DB.info || {}).arranque || {}).sistema === "Mac";  // los ejemplos de rutas, como los ve cada sistema
+    const iX = frX.createEl("input", { attr: { type: "text", placeholder: enMac ? "/Volumes/USB/Copias de FinanceBuddy" : "E:\\Copias de FinanceBuddy", "aria-label": "Carpeta para la segunda copia" } });
     iX.value = DB.config.copia_extra || "";
     const bX = frX.createEl("button", { cls: "fb-btn sec", text: "Guardar" });
     bX.onclick = async () => {
@@ -196,10 +198,10 @@ function vistaAjustes() {
     const pX = panel(col, "Cambiar de carpeta o empezar de cero");
     const det2 = pX.createEl("details"); det2.createEl("summary", { text: "Usar otra carpeta de datos" });
     const fr2 = det2.createDiv({ cls: "fb-fila" });
-    const iC = fr2.createEl("input", { attr: { type: "text", placeholder: "C:\\Users\\…\\FinanceBuddy", "aria-label": "Carpeta de datos" } }); iC.value = DB.info.carpeta;
+    const iC = fr2.createEl("input", { attr: { type: "text", placeholder: enMac ? "/Users/…/FinanceBuddy" : "C:\\Users\\…\\FinanceBuddy", "aria-label": "Carpeta de datos" } }); iC.value = DB.info.carpeta;
     const bC = fr2.createEl("button", { cls: "fb-btn sec", text: "Cambiar" });
     bC.onclick = async () => { let r = await FB.api("/api/carpeta", { carpeta: iC.value }); if (r.necesita_confirmar) { if (!(await confirmar(r.mensaje, { titulo: "¿Empezar de cero en esa carpeta?", si: "Crear base nueva" }))) return; r = await FB.api("/api/carpeta", { carpeta: iC.value, confirmado: true }); } FB.aviso(r.mensaje || "Hecho", !r.ok); await FB.recargar(); FB.ir("#inicio"); };
-    det2.createDiv({ cls: "fin-note", text: "La carpeta tiene que existir (créala antes en el Explorador si es nueva). Si no tiene datos, se empieza de cero allí (tus datos actuales siguen en la carpeta de antes)." });
+    det2.createDiv({ cls: "fin-note", text: `La carpeta tiene que existir (créala antes en ${enMac ? "el Finder" : "el Explorador"} si es nueva). Si no tiene datos, se empieza de cero allí (tus datos actuales siguen en la carpeta de antes).` });
     const det3 = pX.createEl("details"); det3.createEl("summary", { text: "Borrar todos los datos" });
     det3.createDiv({ cls: "fin-note", text: "Se guarda una copia antes. Escribe BORRAR para confirmar." });
     const fr3 = det3.createDiv({ cls: "fb-fila" });

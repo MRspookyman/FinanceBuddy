@@ -796,9 +796,9 @@ return (async () => {
   });
 
   // 21. Ajustes: arrancar con Windows solo se puede activar en la app instalada con tus datos (aquí, de pruebas, sale apagado y dice por qué)
-  await caso("Ajustes: «abrir al iniciar Windows» está, y en una app de pruebas no se deja tocar", async () => {
+  await caso("Ajustes: «abrir al iniciar Windows/el Mac» está, y en una app de pruebas no se deja tocar", async () => {
     if (!(await ir("#ajustes/aspecto"))) return "no se abre Ajustes → Aspecto y avisos";
-    const fila = await hasta(() => todos("label.fb-fila").find((e) => plano(e).includes("Abrir FinanceBuddy al iniciar Windows")));
+    const fila = await hasta(() => todos("label.fb-fila").find((e) => /Abrir FinanceBuddy al iniciar (Windows|el Mac)/.test(plano(e))));
     if (!fila) return "no está la opción";
     const c = fila.querySelector("input[type=checkbox]");
     if (!c || !c.disabled || c.checked) return "en una app de pruebas debería salir apagada y sin poder marcarse";

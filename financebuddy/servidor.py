@@ -1,6 +1,6 @@
 # Servidor local de la app: sirve las pantallas (web/) y una API JSON sobre la base de datos.
 # Solo escucha en 127.0.0.1 y cada arranque genera una clave que la página envía en la cabecera X-FB-Token.
-import base64, calendar, datetime, http.server, io, json, mimetypes, os, re, secrets, socketserver, tempfile, threading, traceback, urllib.parse
+import base64, calendar, datetime, http.server, io, json, mimetypes, os, re, secrets, socketserver, subprocess, sys, tempfile, threading, traceback, urllib.parse
 from . import VERSION, actualizaciones, autoarranque, bizums, cartera, clasificar as C, detectar, exportar, importar as IM, modelo, ordenar, plantilla, precios, rutas, secreto
 from .almacen import Almacen, comprobar_copia
 
@@ -16,7 +16,8 @@ def leer(p):
 def _dentro_de(base, rel):
     """Ruta de `rel` dentro de `base`, o None si se sale de ahí (`..`, una ruta absoluta o una unidad: `C:\\…`).
     La página solo puede pedir archivos de la carpeta web; cualquier otra cosa no existe para ella."""
-    if os.path.isabs(rel) or os.path.splitdrive(rel)[0] or rel.startswith(("\\", "/")): return None
+    if "\\" in rel: return None  # la página nunca pide rutas con «\»: en Windows es un separador y en Mac/Linux no hace falta
+    if os.path.isabs(rel) or os.path.splitdrive(rel)[0] or rel.startswith("/") or re.match(r"[A-Za-z]:", rel): return None
     base = os.path.realpath(base)
     p = os.path.realpath(os.path.join(base, rel))
     return p if p == base or p.startswith(base + os.sep) else None
@@ -640,12 +641,14 @@ class App:
             fallo = a.config("copia_extra_error")
             if fallo: return {"ok": False, "mensaje": f"No se ha podido guardar la copia en {carpeta}: {fallo['motivo']}. Lo he dejado apuntado igualmente: se intentará en cada copia."}
             return {"ok": True, "mensaje": f"Hecho: cada copia se guardará también en {carpeta}"}
-        if ruta == "/api/arranque":  # que Windows abra la app (en la bandeja) al iniciar sesión; no toca tus datos
+        if ruta == "/api/arranque":  # que el sistema abra la app (en la bandeja o la barra de menús) al iniciar sesión; no toca tus datos
             e = autoarranque.poner(bool(d.get("activar")), self.fija)
-            return {"ok": True, "arranque": e, "mensaje": "FinanceBuddy se abrirá con Windows, en la bandeja" if e["activo"] else "FinanceBuddy ya no se abre con Windows"}
+            if rutas.MAC: mensaje = "FinanceBuddy se abrirá al iniciar el Mac, en la barra de menús" if e["activo"] else "FinanceBuddy ya no se abre al iniciar el Mac"
+            else: mensaje = "FinanceBuddy se abrirá con Windows, en la bandeja" if e["activo"] else "FinanceBuddy ya no se abre con Windows"
+            return {"ok": True, "arranque": e, "mensaje": mensaje}
         if ruta == "/api/ejemplo": return self.modo_ejemplo(bool(d.get("activar")))
         if ruta == "/api/abrir_carpeta":
-            os.startfile(self.carpeta.importar if d.get("que") != "datos" else self.carpeta.raiz); return {"ok": True}
+            abrir_carpeta(self.carpeta.importar if d.get("que") != "datos" else self.carpeta.raiz); return {"ok": True}
         if ruta == "/api/copia":
             p = self.copia("manual", forzar=True)
             extra = a.config("copia_extra_error")
@@ -671,6 +674,7 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(datos)))
         self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY"); self.send_header("Content-Security-Policy", "frame-ancestors 'none'")  # otra web no puede meter la app en un marco
+        if self.close_connection: self.send_header("Connection", "close")  # que el navegador no la vuelva a usar
         self.end_headers(); self.wfile.write(datos)
 
     def _json(self, obj, codigo=200): self._enviar(codigo, json.dumps(obj, ensure_ascii=False))
@@ -715,7 +719,9 @@ class Manejador(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if not self._autorizado(): return self._json({"error": "no autorizado"}, 403)
+        if not self._autorizado():
+            self.close_connection = True  # su cuerpo no se lee: si la conexión siguiera, se colaría delante de la siguiente petición
+            return self._json({"error": "no autorizado"}, 403)
         largo = (self.headers.get("Content-Length") or "0").strip()
         if not (largo.isascii() and largo.isdigit()):  # negativo, con letras o vacío de cifras: no se lee nada
             self.close_connection = True
@@ -739,9 +745,16 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         except Exception as e:
             return self._json({"ok": False, "mensaje": f"Error inesperado: {e}", "traza": traceback.format_exc()[-1500:]}, 500)
 
+def abrir_carpeta(ruta):
+    """Abre la carpeta en el Explorador (Windows) o el Finder (Mac)."""
+    if sys.platform == "win32": os.startfile(ruta)
+    else: subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", ruta])
+
 class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
-    allow_reuse_address = False
+    # En Windows, SO_REUSEADDR dejaría abrir dos apps en el mismo puerto; en Mac y Linux solo evita el «puerto ocupado» de los
+    # segundos después de cerrar la app (y dos a la vez siguen sin poder).
+    allow_reuse_address = sys.platform != "win32"
 
 def crear(app, puerto):
     srv = Servidor(("127.0.0.1", puerto), Manejador)  # si el puerto está ocupado falla aquí, sin tocar nada más

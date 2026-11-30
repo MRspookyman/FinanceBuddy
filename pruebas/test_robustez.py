@@ -284,15 +284,15 @@ class TestCarpetaYBaseDatos(unittest.TestCase):
     def test_abierta_por_windows_va_a_la_bandeja_sin_abrir_el_navegador(self):
         srv = servidor.crear(self.app, 8795)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        abiertos, real = [], arranque.webbrowser.open
-        arranque.webbrowser.open = abiertos.append
+        abiertos, real = [], arranque.abrir_ventana  # lo que se abre, sin abrir nada de verdad
+        arranque.abrir_ventana = abiertos.append
         try:
             self.assertEqual(arranque.main(["--puerto", "8795", "--bandeja"]), 0)  # ya hay una en marcha: no hace nada más
             self.assertEqual(abiertos, [])
             self.assertEqual(arranque.main(["--puerto", "8795"]), 0)  # abierta a mano: enseña la que ya estaba
             self.assertEqual(abiertos, ["http://127.0.0.1:8795/"])
         finally:
-            arranque.webbrowser.open = real
+            arranque.abrir_ventana = real
             srv.shutdown(); srv.server_close()
 
 class TestBorrarEnUso(unittest.TestCase):
@@ -455,7 +455,7 @@ class TestRutasDeArchivos(unittest.TestCase):
 
     def test_motivo_en_cristiano(self):
         self.assertEqual(rutas.motivo(FileNotFoundError(2, "No such file")), "esa ruta no existe")
-        self.assertEqual(rutas.motivo(PermissionError(13, "Denegado")), "Windows no te deja escribir ahí")
+        self.assertEqual(rutas.motivo(PermissionError(13, "Denegado")), f"{rutas.EL_SISTEMA} no te deja escribir ahí")
         self.assertTrue(rutas.motivo(ValueError("vaya")))
 
 if __name__ == "__main__":
