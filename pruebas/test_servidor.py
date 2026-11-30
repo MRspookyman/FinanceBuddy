@@ -522,6 +522,19 @@ class TestSeguridad(unittest.TestCase):
         self.assertEqual(self.pedir("POST", "/api/vaciar", cuerpo={"confirmar": "BORRAR"})[0], 403)
     def test_con_clave(self):
         self.assertEqual(self.pedir("GET", "/api/datos", self.app.token)[0], 200)
+    def test_tras_un_post_sin_clave_la_siguiente_peticion_no_sale_rota(self):
+        """B-150: con la clave vieja (la app reiniciada), el 403 dejaba el cuerpo sin leer en la conexión y la siguiente petición
+        por ella llegaba con ese cuerpo delante («{"tipo":…}GET»): la página cargaba con un 501."""
+        c = http.client.HTTPConnection("127.0.0.1", 8796, timeout=5)
+        try:
+            c.request("POST", "/api/borrar", body=json.dumps({"tipo": "recordatorio", "id": 1}), headers={"Host": "127.0.0.1:8796", "X-FB-Token": "vieja"})
+            r = c.getresponse(); r.read()
+            self.assertEqual(r.status, 403)
+            self.assertEqual(r.getheader("Connection"), "close")  # el navegador no la vuelve a usar
+            c.request("GET", "/", headers={"Host": "127.0.0.1:8796"})  # http.client abre otra conexión: la página sale entera
+            r = c.getresponse(); b = r.read()
+            self.assertEqual(r.status, 200); self.assertIn(self.app.token.encode(), b)
+        finally: c.close()
     def test_estado_de_precios_se_consulta_por_post(self):
         # La página lo pide con POST (FB.api con cuerpo); por GET no existe. Un GET aquí dejó la actualización «sin acabar» para siempre.
         self.assertEqual(self.pedir("POST", "/api/precios/estado", self.app.token, cuerpo={})[0], 200)

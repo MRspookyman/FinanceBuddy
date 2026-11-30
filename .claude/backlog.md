@@ -23,7 +23,6 @@ Con `python .claude\herramientas\backlog.py` (sin gastar tokens): `resumen` (lo 
 
 | Id | Qué | Tipo | Riesgo | Esfuerzo | Origen · nota |
 |---|---|---|---|---|---|
-| B-020 | Rendimiento de `App.datos()` con mucho historial | mejorar | directa | alto | código 09/10 · hay que medirlo con datos reales |
 
 ## Sin comprobar (venían de antes; mirar si están hechas antes de encargarlas)
 

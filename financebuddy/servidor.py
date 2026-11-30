@@ -674,6 +674,7 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(datos)))
         self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY"); self.send_header("Content-Security-Policy", "frame-ancestors 'none'")  # otra web no puede meter la app en un marco
+        if self.close_connection: self.send_header("Connection", "close")  # que el navegador no la vuelva a usar
         self.end_headers(); self.wfile.write(datos)
 
     def _json(self, obj, codigo=200): self._enviar(codigo, json.dumps(obj, ensure_ascii=False))
@@ -718,7 +719,9 @@ class Manejador(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if not self._autorizado(): return self._json({"error": "no autorizado"}, 403)
+        if not self._autorizado():
+            self.close_connection = True  # su cuerpo no se lee: si la conexión siguiera, se colaría delante de la siguiente petición
+            return self._json({"error": "no autorizado"}, 403)
         largo = (self.headers.get("Content-Length") or "0").strip()
         if not (largo.isascii() and largo.isdigit()):  # negativo, con letras o vacío de cifras: no se lee nada
             self.close_connection = True

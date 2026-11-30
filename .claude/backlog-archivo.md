@@ -7,6 +7,8 @@ Lo cerrado: lo hecho y lo descartado. **No se lee entero**: se busca con
 
 | Id | Qué | Cuándo |
 |---|---|---|
+| B-020 | Rendimiento de `App.datos()` con mucho historial | 30/11/2026 · revisor (opus): pasa · clave() con lru_cache: 50 dudas con 10 años 990→80 ms, datos() 86→25 ms; prueba en test_pistas_banco.py · el JSON de 10 años pesa 0,74 MB: si hiciera falta más, sería lo siguiente |
+| B-150 | Tras un 403 en un POST (token viejo tras reiniciar la app) no se lee el cuerpo y la conexión sigue abierta: la siguiente petición llega con el cuerpo delante («{"tipo":…}GET») y la página carga con un 501 | 30/11/2026 · revisor (opus): pasa · close_connection y Connection: close tras el 403 del POST; prueba en test_servidor.py · comprobarlo: reiniciar la app con la página abierta y recargar: ya no sale el 501 |
 | B-068 | Filtros o informes guardados | 30/11/2026 · ya en el código: filtros guardados de Movimientos; pruebas/test_filtros_guardados.py · repaso 30/11 |
 | B-067 | Movimientos futuros puntuales en la previsión | 30/11/2026 · ya en el código: movimientos con fecha futura en la previsión; pruebas B-067 en pruebas_calculos.js · repaso 30/11 |
 | B-064 | Etiquetas libres en movimientos | 30/11/2026 · ya en el código: etiquetas en modelo.py (MAX_ETIQUETAS) y filtro por etiqueta · repaso 30/11 |
