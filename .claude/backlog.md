@@ -24,16 +24,6 @@ Con `python .claude\herramientas\backlog.py` (sin gastar tokens): `resumen` (lo 
 | Id | Qué | Tipo | Riesgo | Esfuerzo | Origen · nota |
 |---|---|---|---|---|---|
 | B-020 | Rendimiento de `App.datos()` con mucho historial | mejorar | directa | alto | código 09/10 · hay que medirlo con datos reales |
-| B-017 | Importar Norma 43 / OFX / QIF | añadir | directa | alto | código 09/10 |
-| B-018 | Gastos en otra divisa | añadir | con permiso | alto | código 09/10 · campo nuevo |
-| B-059 | Calculadora de independencia financiera, con pensión pública a mano | añadir | con permiso | alto | ideas 09/10 nº 19 · pantalla nueva; los supuestos los elige el usuario |
-| B-060 | Escenarios de la previsión («qué pasaría si…») | añadir | con permiso | alto | ideas 09/10 nº 20 · cambia cómo se calcula `prevision` · filtro 12/10: parece hecha (`escenariosPrevision` en `calculos_saldos.js:339`, `tarjetaEscenarios` en `inicio.js:449`); que el orquestador lo confirme |
-| B-061 | Deshacer una importación entera (lote) | añadir | con permiso | alto | ideas 09/10 nº 21 · campo nuevo y borrado en bloque |
-| B-062 | Foto fija del cierre de mes | añadir | con permiso | alto | ideas 09/10 nº 22 · campos nuevos; agrupar con B-061 |
-| B-063 | Gastos a medias / dinero que te deben | añadir | con permiso | alto | ideas 09/10 nº 23 · cambia el gasto neto |
-| B-064 | Etiquetas libres en movimientos | añadir | con permiso | alto | ideas 09/10 nº 24 · campo nuevo; se solapa con categorías |
-| B-067 | Movimientos futuros puntuales en la previsión | añadir | con permiso | alto | ideas 09/10 nº 27 · ver antes qué cubren los recurrentes con `hasta` |
-| B-068 | Filtros o informes guardados | añadir | directa | alto | ideas 09/10 nº 28 · baja prioridad |
 
 ## Sin comprobar (venían de antes; mirar si están hechas antes de encargarlas)
 

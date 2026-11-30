@@ -7,6 +7,16 @@ Lo cerrado: lo hecho y lo descartado. **No se lee entero**: se busca con
 
 | Id | Qué | Cuándo |
 |---|---|---|
+| B-068 | Filtros o informes guardados | 30/11/2026 · ya en el código: filtros guardados de Movimientos; pruebas/test_filtros_guardados.py · repaso 30/11 |
+| B-067 | Movimientos futuros puntuales en la previsión | 30/11/2026 · ya en el código: movimientos con fecha futura en la previsión; pruebas B-067 en pruebas_calculos.js · repaso 30/11 |
+| B-064 | Etiquetas libres en movimientos | 30/11/2026 · ya en el código: etiquetas en modelo.py (MAX_ETIQUETAS) y filtro por etiqueta · repaso 30/11 |
+| B-063 | Gastos a medias / dinero que te deben | 30/11/2026 · ya en el código: a_medias/mi_parte/cobrado en modelo.py; gasto neto con miParte y filtro «lo que te deben» · repaso 30/11 |
+| B-062 | Foto fija del cierre de mes | 30/11/2026 · ya en el código: cierre.foto en modelo.py y fotoCierre en la pantalla (8ed83f1) · repaso 30/11 |
+| B-061 | Deshacer una importación entera (lote) | 30/11/2026 · ya en el código: /api/importar/deshacer y deshacer_lote (8ed83f1) · repaso 30/11 |
+| B-060 | Escenarios de la previsión («qué pasaría si…») | 30/11/2026 · ya en el código: escenariosPrevision y tarjeta de escenarios en inicio.js · repaso 30/11 |
+| B-059 | Calculadora de independencia financiera, con pensión pública a mano | 30/11/2026 · ya en el código: paneles/independencia.js con pensión a mano; prueba de pantalla «independencia» · repaso 30/11 |
+| B-018 | Gastos en otra divisa | 30/11/2026 · ya en el código: divisa e importe_divisa en modelo.py (movimiento) · repaso 30/11 |
+| B-017 | Importar Norma 43 / OFX / QIF | 30/11/2026 · ya en el código: _ofx/_qif/Norma 43 en extractos.py e Importar los nombra · repaso 30/11 |
 | B-106 | Una aportación fija que llega unos días antes de su fecha (29/08 para el 05/09) se cuenta como del mes anterior y deja la automática de septiembre: avisa «no ha llegado» aunque llegó; enlazar `aportaciones()`/`vinculadas` (`datos.js:322`) por cercanía con margen de 7 días, quitando también la automática | 30/11/2026 · ya en el código desde 8ed83f1 (21/10): enlazarFijas con 7 días y cargoDe en aviso y reparto · pruebas en pruebas_calculos.js (B-106) en verde |
 | B-122 | Ayuda de «Registros por página» sin nombres internos («Gestionar» → «las listas de Ajustes»; «Renta» → «Para la renta») | 29/11/2026 · ya en el código · pruebas_flujos.js (accesibilidad B-115..B-122) pasa |
 | B-116 | Menú con `aria-current="page"` en la página activa y un `h1` con el título de cada pantalla (ninguna lo tiene) | 29/11/2026 · ya en el código · pruebas_flujos.js (accesibilidad B-115..B-122) pasa |
