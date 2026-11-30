@@ -39,6 +39,28 @@ def _decir_mac(texto, titulo, preguntar):
     except Exception:
         return False
 
+# Navegadores que saben abrir una página como ventana propia (--app: sin pestañas ni barra de direcciones), por orden
+_VENTANA_MAC = ["/Applications/Google Chrome.app", "/Applications/Microsoft Edge.app", "/Applications/Chromium.app",
+                os.path.expanduser("~/Applications/Google Chrome.app")]
+_VENTANA_WIN = [os.path.join(os.environ.get(v, ""), *r) for v in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")
+                for r in (("Microsoft", "Edge", "Application", "msedge.exe"), ("Google", "Chrome", "Application", "chrome.exe")) if os.environ.get(v)]
+
+def abrir_ventana(url):
+    """Abre la app en una ventana propia, como un programa más (Chrome o Edge en modo app). Si no hay ninguno, en una
+    pestaña del navegador de siempre."""
+    try:
+        if sys.platform == "darwin":
+            app = next((a for a in _VENTANA_MAC if os.path.isdir(a)), None)
+            if app:  # -n: si el navegador ya está abierto, sin -n no le llegaría --app
+                subprocess.Popen(["open", "-na", app, "--args", f"--app={url}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return
+        elif os.name == "nt":
+            exe = next((e for e in _VENTANA_WIN if os.path.isfile(e)), None)
+            if exe:
+                subprocess.Popen([exe, f"--app={url}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True); return
+    except Exception:
+        pass  # si no se puede, como siempre
+    webbrowser.open(url)
+
 def _bandeja(url, srv, app=None, espera=20):
     """Icono en la bandeja de Windows: se ve que la app sigue en marcha y se puede abrir o cerrar desde ahí (opcional: sin pystray, no pasa nada).
     Con `app`, el icono enseña además los avisos de Windows (recordar.py), si el usuario los ha activado en Ajustes.
@@ -51,7 +73,7 @@ def _bandeja(url, srv, app=None, espera=20):
         icono = Image.open(os.path.join(os.path.dirname(rutas.PAQUETE), "recursos", "icono.ico")) if os.path.exists(os.path.join(os.path.dirname(rutas.PAQUETE), "recursos", "icono.ico")) else Image.new("RGB", (64, 64), "#4A7052")
         def salir(ic, _=None):
             ic.stop(); threading.Thread(target=srv.shutdown, daemon=True).start()
-        menu = pystray.Menu(pystray.MenuItem("Abrir FinanceBuddy", lambda ic, _=None: webbrowser.open(url), default=True), pystray.MenuItem("Cerrar FinanceBuddy", salir))
+        menu = pystray.Menu(pystray.MenuItem("Abrir FinanceBuddy", lambda ic, _=None: abrir_ventana(url), default=True), pystray.MenuItem("Cerrar FinanceBuddy", salir))
         ic = pystray.Icon("FinanceBuddy", icono, "FinanceBuddy (en marcha)", menu)
         mac = sys.platform == "darwin"  # en Mac el icono de la barra de menús solo funciona en el hilo principal
         if not mac: ic.run_detached()
@@ -127,7 +149,7 @@ def main(argv=None):
         # Ya hay una FinanceBuddy abierta en ese puerto: solo abrir el navegador
         try:
             urllib.request.urlopen(url, timeout=2)
-            if abrir: webbrowser.open(url)
+            if abrir: abrir_ventana(url)
             return 0
         except Exception:
             decir(f"El puerto {a.puerto} lo está usando otro programa, así que FinanceBuddy no puede abrirse.\n\n"
@@ -144,7 +166,7 @@ def main(argv=None):
         srv.server_close(); return 1
     servidor.Manejador.app = app
     print(f"FinanceBuddy en {url} · datos en {raiz}")
-    if abrir: threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    if abrir: threading.Timer(0.5, lambda: abrir_ventana(url)).start()
     if not a.sin_navegador:
         from . import autoarranque, recordar
         autoarranque.al_dia(app.fija)
